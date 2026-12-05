@@ -61,7 +61,7 @@ devshelf/
 - [x] Copy snippets
 - [x] JSON export
 - [ ] Collections and pinned snippets
-- [ ] Import and validate JSON backups
+- [x] Import and validate JSON backups
 - [ ] Optional account sync
 - [ ] AI-assisted explanations and documentation (planned; not implemented)
 
