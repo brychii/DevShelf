@@ -104,6 +104,8 @@ function render(): void {
           <span>devshelf</span>
         </a>
         <div class="top-actions">
+          <button class="button button-quiet" id="import-button">Import JSON</button>
+          <input id="import-input" type="file" accept="application/json,.json" hidden />
           <button class="button button-quiet" id="export-button">Export JSON</button>
           <button class="button button-primary" id="new-button">＋ New snippet</button>
         </div>
@@ -286,6 +288,42 @@ function bindEvents(): void {
     document.querySelector<HTMLDialogElement>("#snippet-dialog")!.close();
     render();
     showToast("Snippet deleted");
+  });
+
+  document.querySelector("#import-button")?.addEventListener("click", () => {
+    document.querySelector<HTMLInputElement>("#import-input")?.click();
+  });
+
+  document.querySelector<HTMLInputElement>("#import-input")?.addEventListener("change", async (event) => {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      if (!Array.isArray(parsed) || !parsed.every((item): item is Snippet =>
+        typeof item === "object" && item !== null &&
+        typeof item.id === "string" &&
+        typeof item.title === "string" &&
+        typeof item.description === "string" &&
+        typeof item.language === "string" &&
+        Array.isArray(item.tags) && item.tags.every((tag: unknown) => typeof tag === "string") &&
+        typeof item.code === "string" &&
+        typeof item.updatedAt === "string"
+      )) {
+        throw new Error("invalid format");
+      }
+
+      if (!window.confirm(`Import ${parsed.length} snippets? This will replace your current library.`)) return;
+      snippets = parsed;
+      save();
+      render();
+      showToast(`Imported ${snippets.length} snippets`);
+    } catch {
+      showToast("Invalid backup file. Your library was not changed.");
+    } finally {
+      input.value = "";
+    }
   });
 
   document.querySelector("#export-button")?.addEventListener("click", () => {
