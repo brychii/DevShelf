@@ -299,12 +299,13 @@ function bindEvents(): void {
     showToast("Library exported");
   });
 
-  document.addEventListener("keydown", (event) => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-      event.preventDefault();
-      document.querySelector<HTMLInputElement>("#search-input")?.focus();
-    }
-  }, { once: true });
 }
+
+document.addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    document.querySelector<HTMLInputElement>("#search-input")?.focus();
+  }
+});
 
 render();
